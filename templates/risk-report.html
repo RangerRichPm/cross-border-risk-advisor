@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨境风险分析与保险规划报告 - 风控/财务版</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; font-size: 15px; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header .subtitle { font-size: 14px; opacity: 0.8; margin-bottom: 15px; }
+        .header .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .header .meta-item { background: rgba(255,255,255,0.1); padding: 12px 16px; border-radius: 8px; }
+        .header .meta-item .label { font-size: 12px; opacity: 0.7; }
+        .header .meta-item .value { font-size: 16px; font-weight: 600; }
+
+        /* Section */
+        .section { background: white; padding: 30px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .section h2 { font-size: 22px; color: #0f172a; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #1e3a8a; display: flex; align-items: center; gap: 8px; }
+        .section h3 { font-size: 18px; color: #1e3a8a; margin: 20px 0 12px; }
+
+        /* Risk Badges */
+        .risk-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .risk-high { background: #fef2f2; color: #dc2626; }
+        .risk-medium { background: #fffbeb; color: #d97706; }
+        .risk-low { background: #f0fdf4; color: #16a34a; }
+
+        /* Summary Cards */
+        .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+        .summary-card { background: #f8fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #1e3a8a; }
+        .summary-card.high { border-left-color: #dc2626; }
+        .summary-card.medium { border-left-color: #d97706; }
+        .summary-card.low { border-left-color: #16a34a; }
+        .summary-card h3 { font-size: 13px; color: #64748b; margin: 0 0 8px; }
+        .summary-card .value { font-size: 26px; font-weight: bold; color: #0f172a; }
+        .summary-card .detail { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+        /* Chart */
+        .chart-container { width: 100%; max-width: 550px; margin: 0 auto; }
+        .chart-row { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
+        .chart-row .chart-box { flex: 1; min-width: 400px; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        table th { background: #f1f5f9; padding: 12px 14px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+        table td { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+        table tr:hover td { background: #f8fafc; }
+        .table-risk-name { font-weight: 600; color: #0f172a; }
+        .table-loss { font-weight: 600; color: #dc2626; }
+
+        /* Risk Detail Cards */
+        .risk-detail-card { background: #f8fafc; border-radius: 8px; padding: 20px; margin-bottom: 16px; border-left: 4px solid #1e3a8a; }
+        .risk-detail-card.high { border-left-color: #dc2626; background: #fef9f9; }
+        .risk-detail-card.medium { border-left-color: #d97706; background: #fffbf5; }
+        .risk-detail-card.low { border-left-color: #16a34a; background: #f6fff8; }
+        .risk-detail-card .risk-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .risk-detail-card .risk-header h4 { font-size: 16px; color: #0f172a; }
+        .risk-detail-card .risk-body { margin-top: 8px; }
+        .risk-detail-card .risk-meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px; font-size: 13px; }
+        .risk-detail-card .risk-meta div { background: rgba(255,255,255,0.6); padding: 8px 12px; border-radius: 6px; }
+        .risk-detail-card .risk-meta .meta-label { color: #64748b; font-size: 12px; }
+        .risk-detail-card .risk-meta .meta-value { font-weight: 600; color: #0f172a; }
+        .risk-detail-card .watch-points { margin-top: 10px; }
+        .risk-detail-card .watch-points li { font-size: 13px; color: #475569; margin-left: 20px; }
+        .risk-detail-card .mitigation { margin-top: 10px; }
+        .risk-detail-card .mitigation li { font-size: 13px; color: #0f172a; margin-left: 20px; }
+
+        /* Market Risk Cards */
+        .market-card { background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 16px; border-left: 4px solid #1e3a8a; }
+        .market-card.high-risk { border-left-color: #dc2626; }
+        .market-card.medium-risk { border-left-color: #d97706; }
+        .market-card.low-risk { border-left-color: #16a34a; }
+        .market-card .market-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .market-card .market-header h4 { font-size: 18px; }
+        .market-card .market-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; font-size: 13px; }
+        .market-card .market-info div { background: rgba(255,255,255,0.6); padding: 8px 12px; border-radius: 6px; }
+        .market-card .market-info .label { color: #64748b; font-size: 12px; }
+        .market-card .market-info .value { font-weight: 600; }
+
+        /* Gap Analysis */
+        .gap-status { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        .gap-uncovered { background: #fef2f2; color: #dc2626; }
+        .gap-partial { background: #fffbeb; color: #d97706; }
+        .gap-covered { background: #f0fdf4; color: #16a34a; }
+
+        /* Insurance Roadmap */
+        .roadmap-phase { margin-bottom: 20px; }
+        .roadmap-phase h3 { display: flex; align-items: center; gap: 8px; }
+        .roadmap-phase .phase-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .phase-short { background: #fef2f2; color: #dc2626; }
+        .phase-medium { background: #fffbeb; color: #d97706; }
+        .phase-long { background: #eff6ff; color: #2563eb; }
+
+        /* Action Items */
+        .action-item { background: #f8fafc; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; border-left: 4px solid #1e3a8a; }
+        .action-item.high { border-left-color: #dc2626; }
+        .action-item.medium { border-left-color: #d97706; }
+        .action-item.low { border-left-color: #2563eb; }
+        .action-item .action-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .action-item .action-header strong { font-size: 15px; color: #0f172a; }
+        .action-item .action-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-size: 13px; margin-top: 8px; }
+        .action-item .action-meta div { background: rgba(255,255,255,0.7); padding: 6px 10px; border-radius: 6px; }
+        .action-item .action-meta .label { color: #64748b; font-size: 11px; }
+        .action-item .action-meta .value { font-weight: 600; color: #0f172a; }
+
+        /* Monitoring */
+        .monitor-item { background: #f8fafc; border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .monitor-item .monitor-metric { font-weight: 600; color: #0f172a; }
+        .monitor-item .monitor-meta { font-size: 13px; color: #64748b; }
+        .freq-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: #eff6ff; color: #2563eb; }
+
+        /* Self-Insurance */
+        .self-ins-item { background: #fffbf5; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; border-left: 4px solid #d97706; }
+        .self-ins-item h4 { font-size: 15px; color: #0f172a; margin-bottom: 6px; }
+        .self-ins-item .suggestion { font-size: 14px; color: #475569; margin-bottom: 6px; }
+        .self-ins-item .alt { font-size: 13px; color: #64748b; }
+
+        /* Insight Cards */
+        .insight-card { background: #fef9c3; padding: 16px 20px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #ca8a04; }
+        .insight-card.high { border-left-color: #dc2626; background: #fef2f2; }
+        .insight-card.medium { border-left-color: #d97706; background: #fffbeb; }
+        .insight-card .insight-type { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+
+        /* Case Cards */
+        .case-card { background: #f8fafc; padding: 16px 20px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #6366f1; }
+        .case-card h4 { font-size: 15px; color: #0f172a; margin-bottom: 6px; }
+        .case-card .case-meta { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+        .case-card .loss { color: #dc2626; font-weight: 600; margin: 6px 0; }
+        .case-card .lesson { font-size: 14px; color: #475569; }
+        .case-card .insurance-angle { font-size: 13px; color: #1e3a8a; margin-top: 6px; font-style: italic; }
+
+        /* Disclaimer */
+        .disclaimer { background: #fef9c3; padding: 24px; border-radius: 8px; border-left: 4px solid #ca8a04; font-size: 14px; line-height: 1.8; }
+        .disclaimer strong { color: #854d0e; }
+
+        /* Print */
+        @media print { .section { box-shadow: none; } body { background: white; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📋 跨境风险分析与保险规划报告</h1>
+            <div class="subtitle">风控/财务负责人版 · 详细风险诊断与可执行行动指南</div>
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <div class="label">公司名称</div>
+                    <div class="value">{{companyName}}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="label">分析日期</div>
+                    <div class="value">{{analysisDate}}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="label">目标市场</div>
+                    <div class="value">{{targetMarkets}}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="label">报告ID</div>
+                    <div class="value">{{reportId}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="section">
+            <h2>📊 执行摘要</h2>
+            <div class="summary-grid">
+                <div class="summary-card {{overallRiskClass}}">
+                    <h3>整体风险评级</h3>
+                    <div class="value"><span class="risk-badge risk-{{overallRiskClass}}">{{overallRiskRating}}</span></div>
+                    <div class="detail">{{riskTrend}}</div>
+                </div>
+                <div class="summary-card">
+                    <h3>高风险项</h3>
+                    <div class="value">{{highRiskCount}} 项</div>
+                    <div class="detail">需立即处理</div>
+                </div>
+                <div class="summary-card">
+                    <h3>保险保障缺口</h3>
+                    <div class="value">{{coverageGapCount}} 项</div>
+                    <div class="detail">未覆盖/部分覆盖</div>
+                </div>
+                <div class="summary-card">
+                    <h3>预估年保费预算</h3>
+                    <div class="value">{{estimatedAnnualPremium}}</div>
+                    <div class="detail">区间估算，非实际报价</div>
+                </div>
+            </div>
+            <p><strong>核心发现：</strong>{{executiveSummary}}</p>
+        </div>
+
+        <!-- Risk Radar + Loss Exposure -->
+        <div class="section">
+            <h2>🔥 风险全景图</h2>
+            <div class="chart-row">
+                <div class="chart-box">
+                    <h3 style="text-align:center;">9大风险维度雷达图</h3>
+                    <div class="chart-container">
+                        <canvas id="riskRadarChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <h3 style="text-align:center;">潜在损失敞口（万元人民币）</h3>
+                    <div class="chart-container">
+                        <canvas id="lossBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Risk Breakdown -->
+        <div class="section">
+            <h2>🔍 风险详细分析（9大维度）</h2>
+            {{#each risks}}
+            <div class="risk-detail-card {{severity}}">
+                <div class="risk-header">
+                    <h4>{{name}} <span class="risk-badge risk-{{severity}}">{{severityLabel}}</span></h4>
+                    <span style="font-size:13px;color:#64748b;">涉及市场：{{sourceMarkets}}</span>
+                </div>
+                <div class="risk-body">
+                    <p>{{description}}</p>
+                    <div class="risk-meta">
+                        <div>
+                            <div class="meta-label">潜在损失</div>
+                            <div class="meta-value table-loss">{{potentialLoss}}</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">推荐保险</div>
+                            <div class="meta-value">{{insuranceMapping}}</div>
+                        </div>
+                        <div>
+                            <div class="meta-label">推理来源</div>
+                            <div class="meta-value">{{reasoningSource}}</div>
+                        </div>
+                    </div>
+                    <div class="watch-points">
+                        <strong style="font-size:13px;color:#64748b;">监测要点：</strong>
+                        <ul>
+                            {{#each watchPoints}}
+                            <li>{{this}}</li>
+                            {{/each}}
+                        </ul>
+                    </div>
+                    <div class="mitigation">
+                        <strong style="font-size:13px;color:#64748b;">缓释建议：</strong>
+                        <ul>
+                            {{#each mitigationSuggestions}}
+                            <li>{{this}}</li>
+                            {{/each}}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Market Risk Assessment -->
+        <div class="section">
+            <h2>🌏 目标市场风险评估</h2>
+            {{#each marketRiskAssessment}}
+            <div class="market-card {{riskClass}}">
+                <div class="market-header">
+                    <h4>{{countryName}}</h4>
+                    <span class="risk-badge risk-{{riskClass}}">整体风险：{{overallRisk}}</span>
+                </div>
+                <div class="market-info">
+                    <div>
+                        <div class="label">营收占比</div>
+                        <div class="value">{{revenuePercent}}%</div>
+                    </div>
+                    <div>
+                        <div class="label">进入模式</div>
+                        <div class="value">{{entryMode}}</div>
+                    </div>
+                    <div>
+                        <div class="label">国家风险倍率</div>
+                        <div class="value">×{{countryRiskMultiplier}}</div>
+                    </div>
+                </div>
+                <table>
+                    <tr>
+                        <th>政策</th>
+                        <th>合规</th>
+                        <th>财务</th>
+                        <th>供应链</th>
+                        <th>地缘政治</th>
+                        <th>运营</th>
+                        <th>知识产权</th>
+                        <th>声誉</th>
+                        <th>竞争</th>
+                    </tr>
+                    <tr>
+                        <td><span class="risk-badge risk-{{riskBreakdown.policy}}">{{riskBreakdown.policy}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.compliance}}">{{riskBreakdown.compliance}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.financial}}">{{riskBreakdown.financial}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.supplyChain}}">{{riskBreakdown.supplyChain}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.geopolitical}}">{{riskBreakdown.geopolitical}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.operational}}">{{riskBreakdown.operational}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.ip}}">{{riskBreakdown.ip}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.reputation}}">{{riskBreakdown.reputation}}</span></td>
+                        <td><span class="risk-badge risk-{{riskBreakdown.competitive}}">{{riskBreakdown.competitive}}</span></td>
+                    </tr>
+                </table>
+                <p style="margin-top:10px;"><strong>关键风险点：</strong>{{keyConcerns}}</p>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- AI Insights / Blind Spots -->
+        <div class="section">
+            <h2>💡 AI 发现的盲区与隐性风险</h2>
+            {{#each insights}}
+            <div class="insight-card {{priority}}">
+                <div class="insight-type">{{typeLabel}} · 优先级：{{priority}}</div>
+                <p>{{text}}</p>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Coverage Gap Analysis -->
+        <div class="section">
+            <h2>🛡️ 保险保障缺口分析</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>风险名称</th>
+                        <th>当前覆盖</th>
+                        <th>覆盖状态</th>
+                        <th>推荐保险类别</th>
+                        <th>建议保额区间</th>
+                        <th>预估年保费区间</th>
+                        <th>优先级</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each coverageGapAnalysis}}
+                    <tr>
+                        <td class="table-risk-name">{{riskName}}</td>
+                        <td>{{currentCoverage}}</td>
+                        <td><span class="gap-status gap-{{coverageStatusClass}}">{{coverageStatus}}</span></td>
+                        <td>{{recommendedInsurance}}</td>
+                        <td>{{suggestedCoverageRange}}</td>
+                        <td class="table-loss">{{estimatedBudgetRange}}</td>
+                        <td><span class="risk-badge risk-{{priority}}">{{priority}}</span></td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Insurance Procurement Roadmap -->
+        <div class="section">
+            <h2>📅 保险采购路线图</h2>
+            <div class="roadmap-phase">
+                <h3>短期（&lt;3个月）<span class="phase-badge phase-short">紧急</span></h3>
+                <table>
+                    <thead>
+                        <tr><th>保险类别</th><th>建议保额区间</th><th>预估年保费</th><th>负责方</th><th>时间表</th></tr>
+                    </thead>
+                    <tbody>
+                        {{#each insuranceRoadmapShort}}
+                        <tr>
+                            <td class="table-risk-name">{{insuranceType}}</td>
+                            <td>{{suggestedCoverageRange}}</td>
+                            <td class="table-loss">{{estimatedCostRange}}</td>
+                            <td>{{responsibleParty}}</td>
+                            <td>{{timeline}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="roadmap-phase">
+                <h3>中期（3-6个月）<span class="phase-badge phase-medium">重要</span></h3>
+                <table>
+                    <thead>
+                        <tr><th>保险类别</th><th>建议保额区间</th><th>预估年保费</th><th>负责方</th><th>时间表</th></tr>
+                    </thead>
+                    <tbody>
+                        {{#each insuranceRoadmapMedium}}
+                        <tr>
+                            <td class="table-risk-name">{{insuranceType}}</td>
+                            <td>{{suggestedCoverageRange}}</td>
+                            <td class="table-loss">{{estimatedCostRange}}</td>
+                            <td>{{responsibleParty}}</td>
+                            <td>{{timeline}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="roadmap-phase">
+                <h3>长期（&gt;6个月）<span class="phase-badge phase-long">规划</span></h3>
+                <table>
+                    <thead>
+                        <tr><th>保险类别</th><th>建议保额区间</th><th>预估年保费</th><th>负责方</th><th>时间表</th></tr>
+                    </thead>
+                    <tbody>
+                        {{#each insuranceRoadmapLong}}
+                        <tr>
+                            <td class="table-risk-name">{{insuranceType}}</td>
+                            <td>{{suggestedCoverageRange}}</td>
+                            <td class="table-loss">{{estimatedCostRange}}</td>
+                            <td>{{responsibleParty}}</td>
+                            <td>{{timeline}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Self-Insurance / Alternative Risk Transfer -->
+        <div class="section">
+            <h2>🔧 自保与替代风险转移方案</h2>
+            <p style="color:#64748b;margin-bottom:16px;">以下风险不适合通过传统保险转移，建议采用自保或替代方案：</p>
+            {{#each selfInsuranceSuggestions}}
+            <div class="self-ins-item">
+                <h4>{{riskName}}</h4>
+                <p class="suggestion">{{suggestion}}</p>
+                <p class="alt"><strong>替代方案：</strong>{{alternativeRiskTransfer}}</p>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Full Action Roadmap -->
+        <div class="section">
+            <h2>✅ 行动路线图（完整清单）</h2>
+
+            <h3>🔴 高优先级（立即执行）</h3>
+            {{#each actionsHigh}}
+            <div class="action-item high">
+                <div class="action-header">
+                    <strong>{{action}}</strong>
+                    <span class="risk-badge risk-high">高优先级</span>
+                </div>
+                <div class="action-meta">
+                    <div><div class="label">负责方</div><div class="value">{{owner}}</div></div>
+                    <div><div class="label">时间表</div><div class="value">{{timeline}}</div></div>
+                    <div><div class="label">预估成本</div><div class="value">{{estimatedCostRange}}</div></div>
+                    <div><div class="label">成功指标</div><div class="value">{{successMetric}}</div></div>
+                </div>
+            </div>
+            {{/each}}
+
+            <h3>🟡 中优先级（3-6个月内）</h3>
+            {{#each actionsMedium}}
+            <div class="action-item medium">
+                <div class="action-header">
+                    <strong>{{action}}</strong>
+                    <span class="risk-badge risk-medium">中优先级</span>
+                </div>
+                <div class="action-meta">
+                    <div><div class="label">负责方</div><div class="value">{{owner}}</div></div>
+                    <div><div class="label">时间表</div><div class="value">{{timeline}}</div></div>
+                    <div><div class="label">预估成本</div><div class="value">{{estimatedCostRange}}</div></div>
+                    <div><div class="label">成功指标</div><div class="value">{{successMetric}}</div></div>
+                </div>
+            </div>
+            {{/each}}
+
+            <h3>🔵 低优先级（6-12个月内）</h3>
+            {{#each actionsLow}}
+            <div class="action-item low">
+                <div class="action-header">
+                    <strong>{{action}}</strong>
+                    <span class="risk-badge risk-low">低优先级</span>
+                </div>
+                <div class="action-meta">
+                    <div><div class="label">负责方</div><div class="value">{{owner}}</div></div>
+                    <div><div class="label">时间表</div><div class="value">{{timeline}}</div></div>
+                    <div><div class="label">预估成本</div><div class="value">{{estimatedCostRange}}</div></div>
+                    <div><div class="label">成功指标</div><div class="value">{{successMetric}}</div></div>
+                </div>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Risk Monitoring Checklist -->
+        <div class="section">
+            <h2>📡 风险监测清单</h2>
+            <p style="color:#64748b;margin-bottom:16px;">建议建立以下指标的定期监测机制，及时发现风险变化：</p>
+            {{#each monitoringChecklist}}
+            <div class="monitor-item">
+                <div>
+                    <span class="monitor-metric">{{metric}}</span>
+                    <span class="freq-badge">{{frequency}}</span>
+                </div>
+                <div class="monitor-meta">数据来源：{{source}}</div>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Industry Case Studies -->
+        <div class="section">
+            <h2>📚 行业案例对标</h2>
+            {{#each cases}}
+            <div class="case-card">
+                <h4>{{title}}</h4>
+                <div class="case-meta">行业：{{industryLabel}} | 国家/区域：{{country}} | 年份：{{year}} | 相关度：{{relevancePercent}}%</div>
+                <p>{{description}}</p>
+                <p class="loss">损失：{{loss}}</p>
+                <p class="lesson"><strong>教训：</strong>{{lesson}}</p>
+                <p class="insurance-angle">保险视角：{{insuranceAngle}}</p>
+            </div>
+            {{/each}}
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="section">
+            <div class="disclaimer">
+                <strong>⚠️ 免责声明</strong>
+                <p>本报告基于 {{analysisDate}} 公开信息推测，最终结论需进一步验证。</p>
+                <p>本系统输出的所有内容仅供风险观察与内部参考，不构成：</p>
+                <ul style="margin-left:20px;margin-top:8px;">
+                    <li>任何保险建议或销售邀约（具体保险产品采购需咨询专业保险经纪人）</li>
+                    <li>任何投资建议</li>
+                    <li>任何法律或财务建议</li>
+                </ul>
+                <p style="margin-top:8px;">本报告的保险规划建议仅为风险覆盖方向性建议，不构成具体保险产品设计或报价。所有预算估算均为区间值，实际保费需通过专业保险经纪人询价后确定。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === Risk Radar Chart ===
+        const radarCtx = document.getElementById('riskRadarChart').getContext('2d');
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: {{riskLabels}},
+                datasets: [{
+                    label: '风险评分',
+                    data: {{riskScores}},
+                    backgroundColor: 'rgba(30, 58, 138, 0.15)',
+                    borderColor: 'rgba(30, 58, 138, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(30, 58, 138, 1)',
+                    pointRadius: 4
+                }, {
+                    label: '行业平均',
+                    data: {{industryAvgScores}},
+                    backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                    borderColor: 'rgba(220, 38, 38, 0.5)',
+                    borderWidth: 1.5,
+                    borderDash: [5, 5],
+                    pointBackgroundColor: 'rgba(220, 38, 38, 0.5)',
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 5,
+                        ticks: { stepSize: 1, font: { size: 11 } },
+                        pointLabels: { font: { size: 12 } }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 12 } } }
+                }
+            }
+        });
+
+        // === Loss Exposure Bar Chart ===
+        const barCtx = document.getElementById('lossBarChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: {{lossLabels}},
+                datasets: [{
+                    label: '预估损失上限（万元）',
+                    data: {{lossMaxData}},
+                    backgroundColor: 'rgba(220, 38, 38, 0.6)',
+                    borderColor: 'rgba(220, 38, 38, 1)',
+                    borderWidth: 1
+                }, {
+                    label: '预估损失下限（万元）',
+                    data: {{lossMinData}},
+                    backgroundColor: 'rgba(255, 191, 0, 0.6)',
+                    borderColor: 'rgba(255, 191, 0, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        title: { display: true, text: '万元人民币', font: { size: 12 } }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 12 } } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
